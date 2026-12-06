@@ -1,0 +1,1726 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ONIN — Independent Web Studio</title>
+    <meta
+      name="description"
+      content="Independent web studio. Custom-engineered interfaces, real-time WebGL craft, phone-ready staging links, and direct email updates."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              void: '#000000',
+              surface: '#060607',
+              panel: '#0b0b0d',
+              line: '#1a1a1f',
+              lineBright: '#2e2e36',
+              silver: '#e4e4e7',
+              muted: '#84848f',
+              dim: '#4c4c55',
+            },
+            fontFamily: {
+              sans: ["'Inter'", '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+              serif: ["'Cormorant Garamond'", 'Georgia', 'serif'],
+              mono: ["'JetBrains Mono'", 'ui-monospace', 'monospace'],
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      html,
+      body {
+        background-color: #000000;
+        color: #f4f4f5;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      /* Brushed machined-silver metallic gradient */
+      .silver-text {
+        background: linear-gradient(180deg, #ffffff 0%, #d4d4d8 52%, #71717a 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      /* Machined titanium panel with pointer-tracked specular silver border catch-light */
+      .metal-panel {
+        background: linear-gradient(180deg, #0d0d10 0%, #070709 100%);
+        border: 1px solid #1d1d22;
+        position: relative;
+        --lx: 50%;
+        --ly: 0%;
+      }
+      .metal-panel::before {
+        content: '';
+        position: absolute;
+        inset: -1px;
+        padding: 1px;
+        background: radial-gradient(
+          340px circle at var(--lx) var(--ly),
+          rgba(255, 255, 255, 0.42),
+          rgba(255, 255, 255, 0.08) 45%,
+          transparent 75%
+        );
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        pointer-events: none;
+        opacity: 0.75;
+        transition: opacity 0.25s ease;
+      }
+
+      .sheen-row {
+        transition: background-color 0.2s ease, border-color 0.2s ease;
+      }
+      .sheen-row:hover {
+        background-color: rgba(255, 255, 255, 0.025);
+      }
+
+      .portrait-silver {
+        filter: grayscale(100%) contrast(1.16) brightness(0.95);
+        transition: filter 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .portrait-silver:hover {
+        filter: grayscale(30%) contrast(1.08) brightness(1.02);
+      }
+
+      .gallery-mono {
+        filter: grayscale(100%) contrast(1.06);
+        transition: filter 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .gallery-mono:hover {
+        filter: grayscale(0%) contrast(1);
+        transform: scale(1.03);
+      }
+
+      .fade-up {
+        opacity: 0;
+        transform: translateY(16px);
+        transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+          transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .fade-up.in {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .acc-wrap {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .acc-wrap.open {
+        grid-template-rows: 1fr;
+      }
+      .acc-inner {
+        overflow: hidden;
+      }
+
+      /* Tactile brushed-silver hardware switch */
+      .silver-switch {
+        position: relative;
+        width: 52px;
+        height: 26px;
+        background: #141418;
+        border: 1px solid #2e2e36;
+        transition: background 0.25s ease, border-color 0.25s ease;
+      }
+      .silver-switch[data-on='true'] {
+        background: #e4e4e7;
+        border-color: #ffffff;
+      }
+      .silver-switch-knob {
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 18px;
+        height: 18px;
+        background: #71717a;
+        transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background 0.25s ease;
+      }
+      .silver-switch[data-on='true'] .silver-switch-knob {
+        transform: translateX(26px);
+        background: #000000;
+      }
+
+      /* Crosshair cursor on WebGL canvas */
+      #mercury-canvas {
+        cursor: crosshair;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .fade-up {
+          opacity: 1 !important;
+          transform: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body class="bg-void text-silver selection:bg-white selection:text-black">
+    <!-- ==================== RAZOR-THIN ARCHITECTURAL TOP BAR ==================== -->
+    <header class="fixed top-0 left-0 right-0 z-50 border-b border-line bg-black/85 backdrop-blur-md">
+      <div class="mx-auto flex h-14 max-w-[1400px] items-center justify-between px-6 lg:px-10">
+        <a href="#top" class="flex items-center gap-3 text-white">
+          <span class="h-2 w-2 bg-white"></span>
+          <span class="font-mono text-xs font-medium tracking-[0.28em]">ONIN</span>
+        </a>
+
+        <nav class="hidden items-center gap-8 font-mono text-[11px] uppercase tracking-[0.16em] text-muted md:flex">
+          <a href="#lab" class="transition-colors hover:text-white">Live Lab</a>
+          <a href="#work" class="transition-colors hover:text-white">Work</a>
+          <a href="#system" class="transition-colors hover:text-white">System</a>
+          <a href="#rates" class="transition-colors hover:text-white">Rates</a>
+          <a href="#inquire" class="transition-colors hover:text-white">Inquire</a>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            id="cmd-trigger"
+            class="hidden items-center gap-2 border border-lineBright bg-surface px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-muted transition-colors hover:border-white/50 hover:text-white sm:inline-flex"
+            title="Open studio command palette"
+          >
+            <span>Command</span>
+            <kbd class="border border-lineBright px-1 py-0.5 text-[9px] text-silver">Ctrl K</kbd>
+          </button>
+          <a
+            href="#inquire"
+            class="border border-white bg-white px-4 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-black transition-colors hover:bg-transparent hover:text-white"
+          >
+            Start Project
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="pt-14">
+      <!-- ==================== HERO: REAL-TIME WEBGL LIQUID MERCURY SPECTACLE ==================== -->
+      <section class="relative border-b border-line">
+        <div class="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-[1400px] flex-col justify-between px-6 py-12 lg:px-10 lg:py-16">
+          <!-- Top Meta Row -->
+          <div class="flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.18em] text-dim">
+            <span>Independent Digital Studio</span>
+            <span id="studio-clock">YVR · --:--</span>
+            <span>Index 2026</span>
+          </div>
+
+          <!-- Center Grid: Editorial Typography + Live GLSL Raymarched Liquid Chrome -->
+          <div class="my-auto grid items-center gap-10 py-10 lg:grid-cols-12">
+            <div class="lg:col-span-6">
+              <p class="mb-5 font-mono text-[11px] uppercase tracking-[0.22em] text-muted">
+                Custom Web Engineering &amp; Design
+              </p>
+              <h1 class="text-5xl font-light leading-[0.96] tracking-[-0.045em] text-white sm:text-6xl lg:text-[5.4rem]">
+                Websites built<br />
+                with <span class="silver-text font-normal">restraint.</span>
+              </h1>
+              <p class="mt-7 max-w-md text-base font-light leading-relaxed text-muted sm:text-lg">
+                Custom-coded React interfaces, real-time interactive craft, and a private email-to-preview workflow so
+                every update ships cleanly without agency bloat.
+              </p>
+
+              <div class="mt-9 flex flex-wrap items-center gap-3.5">
+                <a
+                  href="#lab"
+                  class="inline-flex items-center gap-3 border border-white bg-white px-6 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.15em] text-black transition-colors hover:bg-transparent hover:text-white"
+                >
+                  Test Your Brand Live
+                  <span aria-hidden="true">↓</span>
+                </a>
+                <a
+                  href="#work"
+                  class="inline-flex items-center gap-3 border border-lineBright px-6 py-3.5 font-mono text-xs uppercase tracking-[0.15em] text-silver transition-colors hover:border-white hover:text-white"
+                >
+                  Inspect C&amp;N Site
+                  <span aria-hidden="true">→</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- RIGHT SPECTACLE: PURE GLSL RAYMARCHED LIQUID MERCURY MONOLITH -->
+            <div class="lg:col-span-6">
+              <div class="metal-panel overflow-hidden">
+                <!-- Minimalist Telemetry Top Bar -->
+                <div class="flex items-center justify-between border-b border-line bg-surface px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.18em] text-dim">
+                  <span class="text-silver">REAL-TIME GLSL SDF SHADER</span>
+                  <span id="webgl-fps">60 FPS · INTERACTIVE</span>
+                </div>
+
+                <!-- Live WebGL Canvas -->
+                <div class="relative aspect-[4/3.35] w-full bg-black">
+                  <canvas id="mercury-canvas" class="block h-full w-full"></canvas>
+
+                  <!-- Subtle corner hint -->
+                  <div
+                    class="pointer-events-none absolute bottom-3 left-4 right-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-white/45"
+                  >
+                    <span>MOVE TO SCULPT · CLICK TO PULSE</span>
+                    <span id="shader-coords">X 0.00 / Y 0.00</span>
+                  </div>
+                </div>
+
+                <!-- Hardware Shader Mode Selector Bar -->
+                <div class="grid grid-cols-3 divide-x divide-line border-t border-line bg-surface font-mono text-[10px] uppercase tracking-[0.18em]">
+                  <button
+                    type="button"
+                    data-shader-mode="2"
+                    class="shader-mode-btn bg-white py-3 font-medium text-black transition-colors"
+                  >
+                    01 · Topography
+                  </button>
+                  <button
+                    type="button"
+                    data-shader-mode="1"
+                    class="shader-mode-btn py-3 text-muted transition-colors hover:bg-white/[0.04] hover:text-white"
+                  >
+                    02 · Ferrofluid
+                  </button>
+                  <button
+                    type="button"
+                    data-shader-mode="0"
+                    class="shader-mode-btn py-3 text-muted transition-colors hover:bg-white/[0.04] hover:text-white"
+                  >
+                    03 · Mercury
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom 3-Column Spec Row -->
+          <div class="grid gap-6 border-t border-line pt-6 text-xs sm:grid-cols-3">
+            <div>
+              <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-dim">01 / Zero Templates</p>
+              <p class="mt-1.5 text-muted">Pure React, Tailwind, and custom WebGL. Zero WordPress plugins or Wix scripts.</p>
+            </div>
+            <div>
+              <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-dim">02 / Direct Concierge</p>
+              <p class="mt-1.5 text-muted">Email photos or updates to <span class="text-silver">hello@onin.studio</span>. Approve on your phone.</p>
+            </div>
+            <div>
+              <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-dim">03 / Command Palette</p>
+              <p class="mt-1.5 text-muted">Press <span class="font-mono text-silver">Ctrl + K</span> anywhere on this page to drive the studio by keyboard.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SPECTACLE 2: LIVE BRAND ARCHITECTURE ENGINE ==================== -->
+      <section id="lab" class="scroll-mt-14 border-b border-line bg-surface">
+        <div class="mx-auto max-w-[1400px] px-6 py-24 lg:px-10 lg:py-32">
+          <div class="fade-up mb-14 flex flex-col justify-between gap-6 border-b border-line pb-8 lg:flex-row lg:items-end">
+            <div>
+              <p class="font-mono text-[11px] uppercase tracking-[0.22em] text-dim">01 / Live Architecture Sandbox</p>
+              <h2 class="mt-3 text-3xl font-light tracking-[-0.03em] text-white sm:text-5xl">
+                See your own brand—rendered live.
+              </h2>
+            </div>
+            <p class="max-w-md text-xs font-light leading-relaxed text-muted sm:text-sm">
+              Type any business name below and switch design directions. This real-time renderer demonstrates how we
+              tailor typography, grid geometry, and tone to each client—never recycling one look.
+            </p>
+          </div>
+
+          <div class="fade-up grid gap-8 lg:grid-cols-12">
+            <!-- Left Controls -->
+            <div class="space-y-7 lg:col-span-4">
+              <div class="metal-panel p-6 space-y-6">
+                <div>
+                  <label for="lab-brand-input" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-dim">
+                    Your Brand Name
+                  </label>
+                  <input
+                    id="lab-brand-input"
+                    type="text"
+                    value="KURO OMAKASE"
+                    maxlength="28"
+                    placeholder="Type any business name..."
+                    class="mt-2.5 w-full border-b border-lineBright bg-transparent pb-2.5 text-lg font-light text-white placeholder-dim focus:border-white focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label for="lab-tagline-input" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-dim">
+                    Category / City
+                  </label>
+                  <input
+                    id="lab-tagline-input"
+                    type="text"
+                    value="Intimate Tasting Menu · Vancouver"
+                    maxlength="44"
+                    class="mt-2.5 w-full border-b border-lineBright bg-transparent pb-2 text-xs text-silver placeholder-dim focus:border-white focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <p class="mb-3 font-mono text-[10px] uppercase tracking-[0.2em] text-dim">Select Direction</p>
+                  <div id="lab-presets" class="grid grid-cols-2 gap-2 font-mono text-[11px] uppercase tracking-wider"></div>
+                </div>
+
+                <div class="border-t border-line pt-5">
+                  <button
+                    type="button"
+                    id="lab-send-inquiry"
+                    class="w-full border border-white bg-white py-3 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-black transition-colors hover:bg-transparent hover:text-white"
+                  >
+                    Commission This Direction →
+                  </button>
+                </div>
+              </div>
+
+              <!-- Quick Example Presets -->
+              <div class="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-dim">
+                <span>Try:</span>
+                <button type="button" class="lab-quick border border-line px-2.5 py-1 text-muted hover:border-white hover:text-white" data-name="KURO OMAKASE" data-sub="Intimate Tasting Menu · Vancouver" data-theme="monolith">Kuro Omakase</button>
+                <button type="button" class="lab-quick border border-line px-2.5 py-1 text-muted hover:border-white hover:text-white" data-name="LUMIÈRE SKIN" data-sub="Aesthetic MedSpa · Yaletown" data-theme="atelier">Lumière Skin</button>
+                <button type="button" class="lab-quick border border-line px-2.5 py-1 text-muted hover:border-white hover:text-white" data-name="FLORA & PINE" data-sub="Editorial Floral Studio · BC" data-theme="botanical">Flora &amp; Pine</button>
+                <button type="button" class="lab-quick border border-line px-2.5 py-1 text-muted hover:border-white hover:text-white" data-name="NORTHLINE ARCH" data-sub="Residential Architecture · West Coast" data-theme="brutalist">Northline Arch</button>
+              </div>
+            </div>
+
+            <!-- Right Live Rendered Miniature Website -->
+            <div class="lg:col-span-8">
+              <div class="metal-panel overflow-hidden">
+                <!-- Live Engine Bar -->
+                <div class="flex items-center justify-between border-b border-line bg-black px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.18em] text-dim">
+                  <span id="lab-url-preview" class="text-silver">https://kuro-omakase.ca</span>
+                  <span id="lab-theme-metrics">THEME: MONOLITH · 100/100 LIGHTHOUSE TARGET</span>
+                </div>
+
+                <!-- Dynamic Micro-Site Canvas -->
+                <div
+                  id="lab-stage"
+                  class="relative flex min-h-[450px] flex-col justify-between p-8 transition-all duration-500 sm:p-12"
+                >
+                  <!-- Mini Nav -->
+                  <div class="flex items-center justify-between border-b pb-5" id="lab-mini-nav">
+                    <span id="lab-mini-logo" class="text-sm font-medium tracking-[0.22em] uppercase">KURO OMAKASE</span>
+                    <div class="hidden items-center gap-6 text-[11px] uppercase tracking-widest opacity-65 sm:flex">
+                      <span>Overview</span>
+                      <span>Menu</span>
+                      <span>Gallery</span>
+                    </div>
+                    <span id="lab-mini-cta" class="px-3.5 py-1.5 text-[10px] font-medium uppercase tracking-widest">
+                      Reserve
+                    </span>
+                  </div>
+
+                  <!-- Mini Hero Content -->
+                  <div class="my-auto py-10">
+                    <p id="lab-mini-sub" class="text-[11px] uppercase tracking-[0.24em] opacity-60">
+                      Intimate Tasting Menu · Vancouver
+                    </p>
+                    <h3 id="lab-mini-h1" class="mt-4 max-w-xl text-4xl leading-[1.02] sm:text-5xl">
+                      Crafted for moments worth remembering.
+                    </h3>
+                    <p id="lab-mini-copy" class="mt-5 max-w-md text-xs leading-relaxed opacity-70 sm:text-sm">
+                      Custom interactive design engineered for KURO OMAKASE — fast mobile navigation, instant inquiry
+                      capture, and effortless email updates.
+                    </p>
+
+                    <div class="mt-8 flex flex-wrap items-center gap-3">
+                      <span id="lab-mini-btn-primary" class="inline-block px-6 py-3 text-[11px] font-medium uppercase tracking-[0.16em]">
+                        Book Experience →
+                      </span>
+                      <span id="lab-mini-btn-secondary" class="inline-block px-6 py-3 text-[11px] uppercase tracking-[0.16em]">
+                        Explore Details
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- Mini Bottom Architecture Bar -->
+                  <div id="lab-mini-footer" class="grid grid-cols-3 gap-4 border-t pt-5 text-[10px] uppercase tracking-widest opacity-60">
+                    <span id="lab-spec-1">TYPOGRAPHY · INTER</span>
+                    <span id="lab-spec-2">DEPLOY · VERCEL EDGE</span>
+                    <span id="lab-spec-3">MOBILE · IOS HARDENED</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 02 / SELECTED WORK ==================== -->
+      <section id="work" class="scroll-mt-14 border-b border-line">
+        <div class="mx-auto max-w-[1400px] px-6 py-24 lg:px-10 lg:py-32">
+          <div class="fade-up mb-16 flex flex-col justify-between gap-6 border-b border-line pb-8 md:flex-row md:items-end">
+            <div>
+              <p class="font-mono text-[11px] uppercase tracking-[0.22em] text-dim">02 / Selected Work</p>
+              <h2 class="mt-3 text-3xl font-light tracking-[-0.03em] text-white sm:text-5xl">
+                Built to outlast trends.
+              </h2>
+            </div>
+
+            <div class="inline-flex border border-lineBright bg-surface font-mono text-[11px] uppercase tracking-[0.15em]">
+              <button type="button" id="vp-desktop" class="bg-white px-4 py-2 font-medium text-black transition-colors">
+                Desktop 1440
+              </button>
+              <button type="button" id="vp-mobile" class="px-4 py-2 text-muted transition-colors hover:text-white">
+                Mobile 390
+              </button>
+            </div>
+          </div>
+
+          <div class="fade-up grid gap-10 lg:grid-cols-12">
+            <div class="flex flex-col justify-between lg:col-span-4">
+              <div>
+                <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-silver">Case 01 — Production</p>
+                <h3 class="mt-2 text-3xl font-normal tracking-[-0.025em] text-white">C&amp;N Event Management</h3>
+                <p class="mt-4 text-sm font-light leading-relaxed text-muted">
+                  Full redesign and engineering for a Vancouver wedding planning and emcee duo. Custom React
+                  architecture, interactive bundle estimator synced to EmailJS, founder bio overlays, and a 17-item
+                  photo &amp; video lightbox hardened for iOS Safari.
+                </p>
+
+                <dl class="mt-8 divide-y divide-line border-y border-line text-xs">
+                  <div class="flex justify-between py-3">
+                    <dt class="font-mono uppercase tracking-wider text-dim">Discipline</dt>
+                    <dd class="text-silver">Design, React, Media Pipeline</dd>
+                  </div>
+                  <div class="flex justify-between py-3">
+                    <dt class="font-mono uppercase tracking-wider text-dim">Hosting</dt>
+                    <dd class="text-silver">Vercel Edge (7s Deploy)</dd>
+                  </div>
+                  <div class="flex justify-between py-3">
+                    <dt class="font-mono uppercase tracking-wider text-dim">Live URL</dt>
+                    <dd>
+                      <a
+                        href="https://cn-events.vercel.app/"
+                        target="_blank"
+                        rel="noreferrer"
+                        class="font-mono text-white underline decoration-white/30 underline-offset-4 hover:decoration-white"
+                      >
+                        cn-events.vercel.app ↗
+                      </a>
+                    </dd>
+                  </div>
+                  <div class="flex justify-between py-3">
+                    <dt class="font-mono uppercase tracking-wider text-dim">Staging</dt>
+                    <dd>
+                      <a
+                        href="https://cn-events-git-preview-arkadberu-9564s-projects.vercel.app/"
+                        target="_blank"
+                        rel="noreferrer"
+                        class="font-mono text-muted underline decoration-white/20 underline-offset-4 hover:text-white"
+                      >
+                        preview branch ↗
+                      </a>
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div class="mt-8">
+                <p class="mb-3 font-mono text-[10px] uppercase tracking-[0.2em] text-dim">
+                  Hover for True Color — Optimized Client Media
+                </p>
+                <div class="grid grid-cols-3 gap-2">
+                  <div class="aspect-square overflow-hidden border border-line bg-surface">
+                    <img src="./assets/cn-conservatory.jpg" alt="C&N Conservatory" class="gallery-mono h-full w-full object-cover object-top" />
+                  </div>
+                  <div class="aspect-square overflow-hidden border border-line bg-surface">
+                    <img src="./assets/cn-garden.jpg" alt="C&N Garden" class="gallery-mono h-full w-full object-cover object-top" />
+                  </div>
+                  <div class="aspect-square overflow-hidden border border-line bg-surface">
+                    <img src="./assets/cn-cultural.jpg" alt="C&N Cultural Wedding" class="gallery-mono h-full w-full object-cover object-top" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-8">
+              <div id="case-frame-wrap" class="mx-auto w-full transition-all duration-500">
+                <div class="metal-panel overflow-hidden">
+                  <div class="flex items-center justify-between border-b border-line bg-surface px-4 py-2.5 font-mono text-[11px] text-dim">
+                    <span class="truncate text-muted">https://cn-events.vercel.app/</span>
+                    <a
+                      href="https://cn-events.vercel.app/"
+                      target="_blank"
+                      rel="noreferrer"
+                      class="shrink-0 text-silver transition-colors hover:text-white"
+                    >
+                      OPEN FULLSCREEN ↗
+                    </a>
+                  </div>
+                  <iframe
+                    src="https://cn-events.vercel.app/"
+                    title="C&N Event Management Live Site"
+                    loading="lazy"
+                    class="h-[540px] w-full bg-black"
+                  ></iframe>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 03 / THE UPDATE SYSTEM ==================== -->
+      <section id="system" class="scroll-mt-14 border-b border-line bg-surface">
+        <div class="mx-auto max-w-[1400px] px-6 py-24 lg:px-10 lg:py-32">
+          <div class="fade-up mb-16 max-w-2xl">
+            <p class="font-mono text-[11px] uppercase tracking-[0.22em] text-dim">03 / The Update System</p>
+            <h2 class="mt-3 text-3xl font-light tracking-[-0.03em] text-white sm:text-5xl">
+              No dashboards. Just send an email.
+            </h2>
+            <p class="mt-4 text-sm font-light leading-relaxed text-muted sm:text-base">
+              Our workflow runs through a single inbox with private phone-ready staging links before anything touches
+              your production site.
+            </p>
+          </div>
+
+          <div class="fade-up grid gap-8 lg:grid-cols-12">
+            <div class="divide-y divide-line border-y border-line lg:col-span-5">
+              <button
+                type="button"
+                data-sys-step="1"
+                class="sys-btn flex w-full items-start justify-between gap-4 border-l-2 border-white bg-white/[0.03] px-5 py-6 text-left transition-all"
+              >
+                <div>
+                  <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-silver">01 / Intake</span>
+                  <h3 class="mt-1.5 text-xl font-normal text-white">Send photos or changes</h3>
+                  <p class="mt-1.5 text-xs font-light leading-relaxed text-muted">
+                    Email raw phone photos, Drive folders, new pricing, or reviews directly to
+                    <span class="font-mono text-silver">hello@onin.studio</span>.
+                  </p>
+                </div>
+                <span class="font-mono text-xs text-white">●</span>
+              </button>
+
+              <button
+                type="button"
+                data-sys-step="2"
+                class="sys-btn flex w-full items-start justify-between gap-4 border-l-2 border-transparent px-5 py-6 text-left transition-all hover:bg-white/[0.02]"
+              >
+                <div>
+                  <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-dim">02 / Staging</span>
+                  <h3 class="mt-1.5 text-xl font-normal text-silver">Optimize &amp; deploy preview</h3>
+                  <p class="mt-1.5 text-xs font-light leading-relaxed text-muted">
+                    Images are auto-oriented and compressed up to 96%. Code builds cleanly onto an isolated
+                    <span class="font-mono text-silver">preview</span> URL.
+                  </p>
+                </div>
+                <span class="font-mono text-xs text-dim">○</span>
+              </button>
+
+              <button
+                type="button"
+                data-sys-step="3"
+                class="sys-btn flex w-full items-start justify-between gap-4 border-l-2 border-transparent px-5 py-6 text-left transition-all hover:bg-white/[0.02]"
+              >
+                <div>
+                  <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-dim">03 / Release</span>
+                  <h3 class="mt-1.5 text-xl font-normal text-silver">Approve on phone, ship live</h3>
+                  <p class="mt-1.5 text-xs font-light leading-relaxed text-muted">
+                    Inspect on your iPhone or share with your team. One green light merges globally in 7 seconds.
+                  </p>
+                </div>
+                <span class="font-mono text-xs text-dim">○</span>
+              </button>
+            </div>
+
+            <div class="metal-panel flex flex-col justify-between p-6 sm:p-8 lg:col-span-7">
+              <div>
+                <div class="mb-6 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.18em] text-dim">
+                  <span id="sys-monitor-title" class="text-silver">STAGE 01 — CLIENT INTAKE</span>
+                  <span id="sys-monitor-code">STATUS: READY</span>
+                </div>
+                <div class="mb-8 h-px w-full bg-line">
+                  <div id="sys-progress-bar" class="h-px bg-white transition-all duration-500" style="width: 33%"></div>
+                </div>
+
+                <div id="sys-pane-1">
+                  <div class="border border-line bg-black p-5 font-mono text-xs">
+                    <div class="flex flex-wrap justify-between gap-2 border-b border-line pb-3 text-muted">
+                      <span>FROM: eventmanagement.cn@gmail.com</span>
+                      <span class="text-white">VERIFIED ALLOWLIST</span>
+                    </div>
+                    <p class="mt-4 font-sans text-sm font-light leading-relaxed text-silver">
+                      &ldquo;Can you update Nina &amp; Char's bios on the site and add these 13 photos + our new wedding
+                      highlight video to the gallery?&rdquo;
+                    </p>
+                    <div class="mt-5 grid grid-cols-3 gap-2 border-t border-line pt-4 text-[11px] text-dim">
+                      <div>ATTACHMENTS<br /><span class="text-silver">13 PNG / JPG</span></div>
+                      <div>VIDEO REEL<br /><span class="text-silver">16.8 MB MP4</span></div>
+                      <div>COPY<br /><span class="text-silver">2 FOUNDER BIOS</span></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="sys-pane-2" class="hidden">
+                  <div class="border border-line bg-black p-5 font-mono text-xs leading-7 text-muted">
+                    <p><span class="text-dim">01</span> fetch gmail &amp; drive assets ........... <span class="text-white">14 files</span></p>
+                    <p><span class="text-dim">02</span> fix portrait orientation ............. <span class="text-white">5 rotated</span></p>
+                    <p><span class="text-dim">03</span> compress web media ................... <span class="text-white">226 MB → 7.9 MB</span></p>
+                    <p><span class="text-dim">04</span> vite production build ................ <span class="text-white">1.16s / 0 errors</span></p>
+                    <p><span class="text-dim">05</span> push isolated branch ................. <span class="text-white">origin/preview</span></p>
+                    <p class="mt-3 border-t border-line pt-3 text-silver">
+                      PREVIEW → https://cn-events-git-preview.vercel.app
+                    </p>
+                  </div>
+                </div>
+
+                <div id="sys-pane-3" class="hidden">
+                  <div class="border border-line bg-black p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
+                      <div>
+                        <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-dim">Deployment Environment</p>
+                        <p id="env-state-text" class="mt-1 text-2xl font-light text-white">Staging Preview</p>
+                      </div>
+                      <button
+                        type="button"
+                        id="env-toggle-switch"
+                        data-on="false"
+                        aria-label="Toggle production deployment"
+                        class="silver-switch cursor-pointer"
+                      >
+                        <span class="silver-switch-knob"></span>
+                      </button>
+                    </div>
+
+                    <div class="mt-5 grid gap-4 font-mono text-xs sm:grid-cols-2">
+                      <div class="border border-line p-4">
+                        <p class="text-[10px] uppercase tracking-wider text-dim">Branch</p>
+                        <p id="env-branch-val" class="mt-1 text-silver">origin/preview</p>
+                      </div>
+                      <div class="border border-line p-4">
+                        <p class="text-[10px] uppercase tracking-wider text-dim">Live Site Impact</p>
+                        <p id="env-impact-val" class="mt-1 text-silver">Untouched until approved</p>
+                      </div>
+                    </div>
+
+                    <p id="env-note" class="mt-5 text-xs font-light text-muted">
+                      Flip the machined switch above to simulate approving the preview and merging live to production.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-8 flex items-center justify-between border-t border-line pt-5 font-mono text-[11px] uppercase tracking-[0.15em]">
+                <span class="text-dim">Click stages or step through</span>
+                <button type="button" id="sys-next-btn" class="text-white transition-opacity hover:opacity-75">
+                  Next Stage →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 04 / TRANSPARENT RATES (CAD) ==================== -->
+      <section id="rates" class="scroll-mt-14 border-b border-line">
+        <div class="mx-auto max-w-[1400px] px-6 py-24 lg:px-10 lg:py-32">
+          <div class="fade-up mb-16 flex flex-col justify-between gap-6 border-b border-line pb-8 md:flex-row md:items-end">
+            <div>
+              <p class="font-mono text-[11px] uppercase tracking-[0.22em] text-dim">04 / Rates &amp; Scope (CAD)</p>
+              <h2 class="mt-3 text-3xl font-light tracking-[-0.03em] text-white sm:text-5xl">
+                Straightforward pricing.
+              </h2>
+            </div>
+
+            <div class="inline-flex border border-lineBright bg-surface font-mono text-[11px] uppercase tracking-[0.15em]">
+              <button type="button" id="mode-fixed" class="bg-white px-5 py-2.5 font-medium text-black transition-colors">
+                Fixed Build
+              </button>
+              <button type="button" id="mode-monthly" class="px-5 py-2.5 text-muted transition-colors hover:text-white">
+                Monthly Subscription
+              </button>
+            </div>
+          </div>
+
+          <div class="fade-up grid gap-10 lg:grid-cols-12">
+            <div class="space-y-10 lg:col-span-7">
+              <div>
+                <p class="mb-4 font-mono text-[10px] uppercase tracking-[0.22em] text-dim">Select Architecture</p>
+                <div id="rate-tiers" class="divide-y divide-line border-y border-line"></div>
+              </div>
+
+              <div>
+                <p class="mb-4 font-mono text-[10px] uppercase tracking-[0.22em] text-dim">Optional Modules</p>
+                <div id="rate-modules" class="grid gap-3 sm:grid-cols-2"></div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5">
+              <div class="metal-panel flex h-full flex-col justify-between p-7 sm:p-9">
+                <div>
+                  <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-dim">
+                    <span id="rate-mode-tag">FIXED BUILD</span>
+                    <span>CAD</span>
+                  </div>
+
+                  <div class="mt-8 border-b border-line pb-7">
+                    <p id="rate-primary" class="text-5xl font-light tracking-[-0.04em] text-white sm:text-6xl">
+                      $1,800
+                    </p>
+                    <p id="rate-secondary" class="mt-3 font-mono text-xs text-muted">
+                      + $125 / mo Email-to-Preview Care
+                    </p>
+                  </div>
+
+                  <div class="mt-6">
+                    <p class="mb-3 font-mono text-[10px] uppercase tracking-[0.2em] text-dim">Included Specification</p>
+                    <ul id="rate-spec-list" class="space-y-2.5 text-xs font-light text-silver"></ul>
+                  </div>
+                </div>
+
+                <div class="mt-10 pt-4">
+                  <button
+                    type="button"
+                    id="attach-rate-btn"
+                    class="w-full border border-white bg-white py-3.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-black transition-colors hover:bg-transparent hover:text-white"
+                  >
+                    Attach Estimate to Inquiry →
+                  </button>
+                  <p class="mt-3 text-center font-mono text-[10px] uppercase tracking-wider text-dim">
+                    Staging preview included before final launch
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 05 / STUDIO IDENTITY & FAQ ==================== -->
+      <section id="studio" class="scroll-mt-14 border-b border-line bg-surface">
+        <div class="mx-auto max-w-[1400px] px-6 py-24 lg:px-10 lg:py-32">
+          <div class="grid gap-16 lg:grid-cols-12">
+            <div class="fade-up lg:col-span-5">
+              <div class="flex items-center gap-5">
+                <div class="metal-panel h-20 w-20 shrink-0 p-1">
+                  <img src="./assets/onin-avatar.jpg" alt="Onin Studio" class="portrait-silver h-full w-full object-cover" />
+                </div>
+                <div>
+                  <p class="font-mono text-[11px] uppercase tracking-[0.22em] text-dim">05 / Point of View</p>
+                  <h2 class="mt-1 text-2xl font-light tracking-[-0.02em] text-white sm:text-3xl">
+                    Taste is what you leave out.
+                  </h2>
+                </div>
+              </div>
+
+              <div class="mt-7 space-y-4 text-sm font-light leading-relaxed text-muted">
+                <p>
+                  Most small business websites feel disposable—bloated templates, sluggish mobile galleries, and
+                  developers who disappear after launch.
+                </p>
+                <p>
+                  ONIN combines human creative direction with an automated engineering pipeline. Every site is cleanly
+                  written in React, hardened on real devices, hosted on edge servers, and updated through a single
+                  email thread.
+                </p>
+              </div>
+
+              <dl class="mt-8 divide-y divide-line border-y border-line font-mono text-xs">
+                <div class="flex justify-between py-3.5">
+                  <dt class="text-dim">DIRECT INBOX</dt>
+                  <dd class="text-white">hello@onin.studio</dd>
+                </div>
+                <div class="flex justify-between py-3.5">
+                  <dt class="text-dim">FIRST PREVIEW</dt>
+                  <dd class="text-silver">3–5 Days</dd>
+                </div>
+                <div class="flex justify-between py-3.5">
+                  <dt class="text-dim">CODE OWNERSHIP</dt>
+                  <dd class="text-silver">100% Client-Owned (Fixed)</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="fade-up lg:col-span-7">
+              <p class="mb-6 font-mono text-[11px] uppercase tracking-[0.22em] text-dim">Common Questions</p>
+              <div id="faq-list" class="divide-y divide-line border-y border-line"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 06 / DIRECT INQUIRY ==================== -->
+      <section id="inquire" class="scroll-mt-14">
+        <div class="mx-auto max-w-[1400px] px-6 py-24 lg:px-10 lg:py-32">
+          <div class="fade-up grid gap-14 lg:grid-cols-12">
+            <div class="lg:col-span-5">
+              <p class="font-mono text-[11px] uppercase tracking-[0.22em] text-dim">06 / Inquire</p>
+              <h2 class="mt-3 text-4xl font-light leading-[1.02] tracking-[-0.035em] text-white sm:text-5xl">
+                Start a conversation.
+              </h2>
+              <p class="mt-5 max-w-sm text-sm font-light leading-relaxed text-muted">
+                Share a link to your current site or a brief note on what you're building. Replies go out within 24
+                hours.
+              </p>
+              <a
+                href="mailto:hello@onin.studio"
+                class="mt-8 inline-block font-mono text-xs uppercase tracking-[0.18em] text-white underline decoration-white/30 underline-offset-8 hover:decoration-white"
+              >
+                hello@onin.studio ↗
+              </a>
+            </div>
+
+            <div class="lg:col-span-7">
+              <div id="form-done" class="hidden border border-lineBright bg-surface p-8">
+                <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-white">Inquiry Logged — Preview Mode</p>
+                <p class="mt-2 text-sm font-light text-muted">
+                  In production, this sends straight to <span class="font-mono text-silver">hello@onin.studio</span>.
+                </p>
+                <pre
+                  id="form-payload"
+                  class="mt-6 overflow-x-auto border border-line bg-black p-5 font-mono text-xs leading-relaxed text-silver whitespace-pre-wrap"
+                ></pre>
+                <button
+                  type="button"
+                  id="form-again"
+                  class="mt-6 border border-lineBright px-6 py-2.5 font-mono text-xs uppercase tracking-[0.15em] text-white hover:border-white"
+                >
+                  Reset Form
+                </button>
+              </div>
+
+              <form id="studio-form" class="space-y-8">
+                <div
+                  id="attached-banner"
+                  class="hidden items-center justify-between gap-4 border border-lineBright bg-surface px-4 py-3 font-mono text-xs text-silver"
+                >
+                  <span id="attached-text"></span>
+                  <button type="button" id="attached-clear" class="text-dim hover:text-white">CLEAR</button>
+                </div>
+
+                <div class="grid gap-8 sm:grid-cols-2">
+                  <div>
+                    <label for="f-name" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-dim">
+                      Name *
+                    </label>
+                    <input
+                      id="f-name"
+                      type="text"
+                      required
+                      placeholder="Your name"
+                      class="mt-2 w-full border-b border-lineBright bg-transparent pb-3 text-sm text-white placeholder-dim transition-colors focus:border-white focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label for="f-email" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-dim">
+                      Email *
+                    </label>
+                    <input
+                      id="f-email"
+                      type="email"
+                      required
+                      placeholder="you@company.com"
+                      class="mt-2 w-full border-b border-lineBright bg-transparent pb-3 text-sm text-white placeholder-dim transition-colors focus:border-white focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div class="grid gap-8 sm:grid-cols-2">
+                  <div>
+                    <label for="f-brand" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-dim">
+                      Brand / Business *
+                    </label>
+                    <input
+                      id="f-brand"
+                      type="text"
+                      required
+                      placeholder="Company or studio name"
+                      class="mt-2 w-full border-b border-lineBright bg-transparent pb-3 text-sm text-white placeholder-dim transition-colors focus:border-white focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label for="f-url" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-dim">
+                      Current Website or Instagram
+                    </label>
+                    <input
+                      id="f-url"
+                      type="text"
+                      placeholder="Optional link or @handle"
+                      class="mt-2 w-full border-b border-lineBright bg-transparent pb-3 text-sm text-white placeholder-dim transition-colors focus:border-white focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="f-notes" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-dim">
+                    Project Scope *
+                  </label>
+                  <textarea
+                    id="f-notes"
+                    required
+                    rows="3"
+                    placeholder="What are you looking to build, redesign, or improve?"
+                    class="mt-2 w-full resize-none border-b border-lineBright bg-transparent pb-3 text-sm text-white placeholder-dim transition-colors focus:border-white focus:outline-none"
+                  ></textarea>
+                </div>
+
+                <div class="pt-2">
+                  <button
+                    type="submit"
+                    class="border border-white bg-white px-9 py-4 font-mono text-xs font-medium uppercase tracking-[0.18em] text-black transition-colors hover:bg-transparent hover:text-white"
+                  >
+                    Send Inquiry →
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer class="border-t border-line py-10">
+      <div class="mx-auto flex max-w-[1400px] flex-col items-start justify-between gap-4 px-6 font-mono text-[11px] uppercase tracking-[0.18em] text-dim sm:flex-row sm:items-center lg:px-10">
+        <span>© 2026 ONIN STUDIO</span>
+        <span>49.2827° N, 123.1207° W</span>
+        <a href="#top" class="text-muted hover:text-white">Back to Top ↑</a>
+      </div>
+    </footer>
+
+    <!-- ==================== SPECTACLE 3: CTRL+K STUDIO COMMAND PALETTE ==================== -->
+    <div
+      id="cmd-modal"
+      class="fixed inset-0 z-[100] hidden items-start justify-center bg-black/80 px-4 pt-24 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Studio Command Palette"
+    >
+      <div class="metal-panel w-full max-w-lg overflow-hidden shadow-2xl">
+        <div class="flex items-center border-b border-line bg-black px-4">
+          <span class="font-mono text-xs text-dim">&gt;_</span>
+          <input
+            id="cmd-input"
+            type="text"
+            placeholder="Type a command or jump to section..."
+            class="w-full bg-transparent px-3 py-4 font-mono text-xs text-white placeholder-dim focus:outline-none"
+          />
+          <kbd class="border border-lineBright px-1.5 py-0.5 font-mono text-[10px] text-dim">ESC</kbd>
+        </div>
+        <div id="cmd-list" class="max-h-72 divide-y divide-line overflow-y-auto bg-surface"></div>
+      </div>
+    </div>
+
+    <script>
+      // =========================================================================
+      // SPECTACLE 1: ZERO-DEPENDENCY PURE WEBGL GLSL RAYMARCHED LIQUID MERCURY
+      // =========================================================================
+      (function initLiquidMercury() {
+        const canvas = document.getElementById('mercury-canvas');
+        const gl = canvas.getContext('webgl', { antialias: true, alpha: false });
+        if (!gl) return;
+
+        const vsSource = `
+          attribute vec2 a_pos;
+          void main() {
+            gl_Position = vec4(a_pos, 0.0, 1.0);
+          }
+        `;
+
+        const fsSource = `
+          precision highp float;
+          uniform vec2 u_res;
+          uniform float u_time;
+          uniform vec2 u_mouse;
+          uniform float u_pulse;
+          uniform float u_mode;
+
+          float smin(float a, float b, float k) {
+            float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+            return mix(b, a, h) - k * h * (1.0 - h);
+          }
+
+          mat2 rot(float a) {
+            float c = cos(a), s = sin(a);
+            return mat2(c, -s, s, c);
+          }
+
+          float map(vec3 p) {
+            vec3 q = p;
+            q.xz *= rot(u_time * 0.22 + u_mouse.x * 1.15);
+            q.yz *= rot(u_mouse.y * 0.85 + sin(u_time * 0.18) * 0.15);
+
+            // Core monolith sphere
+            float d = length(q) - 0.92;
+
+            // Organic liquid-mercury harmonic breathing
+            float wave = sin(q.x * 3.1 + u_time * 1.1) * cos(q.y * 2.9 - u_time * 0.85) * sin(q.z * 3.2 + u_time * 0.7);
+            float ripple = sin(length(q) * 14.0 - u_time * 5.0) * 0.06 * u_pulse;
+
+            if (u_mode < 0.5) {
+              // MODE 0: LIQUID MERCURY METABALLS
+              d += wave * 0.085 + ripple;
+              vec3 orb1 = vec3(sin(u_time * 0.7) * 0.82, cos(u_time * 0.9) * 0.65, sin(u_time * 0.55) * 0.55);
+              vec3 orb2 = vec3(cos(u_time * 0.6) * -0.78, sin(u_time * 0.8) * 0.58, cos(u_time * 0.5) * 0.62);
+              vec3 cursorOrb = vec3(u_mouse.x * 0.95, u_mouse.y * 0.75, 0.68);
+              d = smin(d, length(q - orb1) - 0.36, 0.45);
+              d = smin(d, length(q - orb2) - 0.30, 0.42);
+              d = smin(d, length(p - cursorOrb) - 0.26, 0.48);
+            } else if (u_mode < 1.5) {
+              // MODE 1: MAGNETIC FERROFLUID SPIKES
+              float spikes = pow(abs(sin(q.x * 7.0 + u_time) * sin(q.y * 7.0 - u_time * 0.9) * sin(q.z * 7.0 + u_time * 0.7)), 1.6);
+              float cursorPull = exp(-length(p.xy - u_mouse * 1.2) * 1.6);
+              d += wave * 0.05 - spikes * (0.26 + cursorPull * 0.22) + ripple;
+            } else {
+              // MODE 2: ARCHITECTURAL TOPOGRAPHY SCULPTURE
+              d += wave * 0.12 + ripple;
+              float bands = sin(q.y * 22.0 + u_time * 1.2) * 0.028;
+              d += bands;
+              vec3 orb = vec3(u_mouse.x * 0.8, u_mouse.y * 0.6, 0.55);
+              d = smin(d, length(p - orb) - 0.32, 0.35);
+            }
+
+            return d;
+          }
+
+          vec3 calcNormal(vec3 p) {
+            vec2 e = vec2(0.0022, 0.0);
+            return normalize(vec3(
+              map(p + e.xyy) - map(p - e.xyy),
+              map(p + e.yxy) - map(p - e.yxy),
+              map(p + e.yyx) - map(p - e.yyx)
+            ));
+          }
+
+          // Pure monochrome studio softbox environment map (zero color/neon)
+          vec3 studioEnv(vec3 r) {
+            float topSoftbox = smoothstep(0.35, 0.92, r.y) * smoothstep(-0.3, 0.5, r.z);
+            float leftRim = smoothstep(0.55, 0.96, -r.x) * smoothstep(-0.2, 0.7, r.y + 0.3);
+            float rightStrip = smoothstep(0.72, 0.98, r.x) * smoothstep(-0.5, 0.5, r.y);
+            float horizonBand = exp(-abs(r.y) * 9.0) * 0.22;
+            float val = 0.04 + topSoftbox * 1.15 + leftRim * 0.85 + rightStrip * 0.65 + horizonBand;
+            return vec3(val * 0.98, val * 0.99, val * 1.02);
+          }
+
+          void main() {
+            vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / min(u_res.x, u_res.y);
+
+            vec3 ro = vec3(0.0, 0.0, 3.15);
+            vec3 rd = normalize(vec3(uv, -1.55));
+
+            float t = 0.0;
+            float hit = 0.0;
+            for (int i = 0; i < 64; i++) {
+              vec3 p = ro + rd * t;
+              float d = map(p);
+              if (d < 0.0025) {
+                hit = 1.0;
+                break;
+              }
+              if (t > 6.5) break;
+              t += d * 0.72;
+            }
+
+            // Pitch black void with faint monochrome radial studio vignette
+            vec3 col = vec3(0.012) * smoothstep(1.2, 0.0, length(uv));
+
+            if (hit > 0.5) {
+              vec3 p = ro + rd * t;
+              vec3 N = calcNormal(p);
+              vec3 V = -rd;
+              vec3 R = reflect(-V, N);
+
+              float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.6);
+              vec3 env = studioEnv(R);
+
+              vec3 L1 = normalize(vec3(1.2, 1.8, 1.6));
+              vec3 L2 = normalize(vec3(-1.8, 0.5, 1.0));
+              float spec1 = pow(max(dot(R, L1), 0.0), 48.0);
+              float spec2 = pow(max(dot(R, L2), 0.0), 28.0);
+              float diff = max(dot(N, L1), 0.0) * 0.14;
+
+              // Liquid obsidian-chrome blend
+              col = env * (0.38 + fresnel * 0.92) + vec3(diff) + vec3(spec1 * 1.1 + spec2 * 0.55);
+
+              // Mode 2 adds crisp illuminated silver contour hairlines
+              if (u_mode > 1.5) {
+                float contour = smoothstep(0.92, 0.99, abs(sin(p.y * 22.0 + u_time * 1.2)));
+                col = mix(col * 0.45, vec3(0.95), contour * (0.45 + fresnel * 0.55));
+              }
+            }
+
+            // Subtle ACES-like filmic rolloff
+            col = col / (col + vec3(0.65));
+            col = pow(col, vec3(0.92));
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `;
+
+        function compile(type, src) {
+          const s = gl.createShader(type);
+          gl.shaderSource(s, src);
+          gl.compileShader(s);
+          if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+            console.error(gl.getShaderInfoLog(s));
+            return null;
+          }
+          return s;
+        }
+
+        const prog = gl.createProgram();
+        const vs = compile(gl.VERTEX_SHADER, vsSource);
+        const fs = compile(gl.FRAGMENT_SHADER, fsSource);
+        if (!vs || !fs) return;
+        gl.attachShader(prog, vs);
+        gl.attachShader(prog, fs);
+        gl.linkProgram(prog);
+        gl.useProgram(prog);
+
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+        const loc = gl.getAttribLocation(prog, 'a_pos');
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+        const uRes = gl.getUniformLocation(prog, 'u_res');
+        const uTime = gl.getUniformLocation(prog, 'u_time');
+        const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+        const uPulse = gl.getUniformLocation(prog, 'u_pulse');
+        const uMode = gl.getUniformLocation(prog, 'u_mode');
+
+        let targetMouse = { x: 0, y: 0 };
+        let currMouse = { x: 0, y: 0 };
+        let pulse = 0;
+        let shaderMode = 2;
+        const coordsEl = document.getElementById('shader-coords');
+        const fpsEl = document.getElementById('webgl-fps');
+
+        function setShaderMode(m) {
+          shaderMode = m;
+          pulse = 0.85;
+          document.querySelectorAll('.shader-mode-btn').forEach((b) => {
+            const active = Number(b.dataset.shaderMode) === m;
+            b.className = active
+              ? 'shader-mode-btn bg-white py-3 font-medium text-black transition-colors'
+              : 'shader-mode-btn py-3 text-muted transition-colors hover:bg-white/[0.04] hover:text-white';
+          });
+        }
+        window.setShaderMode = setShaderMode;
+
+        document.querySelectorAll('.shader-mode-btn').forEach((b) =>
+          b.addEventListener('click', () => setShaderMode(Number(b.dataset.shaderMode)))
+        );
+
+        canvas.addEventListener('pointermove', (e) => {
+          const r = canvas.getBoundingClientRect();
+          const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+          const ny = -(((e.clientY - r.top) / r.height) * 2 - 1);
+          targetMouse.x = nx;
+          targetMouse.y = ny;
+          coordsEl.textContent = `X ${nx.toFixed(2)} / Y ${ny.toFixed(2)}`;
+        });
+        canvas.addEventListener('pointerleave', () => {
+          targetMouse = { x: 0, y: 0 };
+        });
+        canvas.addEventListener('click', () => {
+          pulse = 1.0;
+        });
+
+        function resize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+          const w = Math.floor(canvas.clientWidth * dpr);
+          const h = Math.floor(canvas.clientHeight * dpr);
+          if (canvas.width !== w || canvas.height !== h) {
+            canvas.width = w;
+            canvas.height = h;
+            gl.viewport(0, 0, w, h);
+          }
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        let frames = 0;
+        let lastFpsTime = performance.now();
+        let start = performance.now();
+
+        function render(now) {
+          const t = (now - start) * 0.001;
+          currMouse.x += (targetMouse.x - currMouse.x) * 0.08;
+          currMouse.y += (targetMouse.y - currMouse.y) * 0.08;
+          pulse *= 0.94;
+
+          gl.uniform2f(uRes, canvas.width, canvas.height);
+          gl.uniform1f(uTime, t);
+          gl.uniform2f(uMouse, currMouse.x, currMouse.y);
+          gl.uniform1f(uPulse, pulse);
+          gl.uniform1f(uMode, shaderMode);
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+          frames++;
+          if (now - lastFpsTime >= 800) {
+            const fps = Math.round((frames * 1000) / (now - lastFpsTime));
+            fpsEl.textContent = `${Math.min(fps, 120)} FPS · GLSL LIVE`;
+            frames = 0;
+            lastFpsTime = now;
+          }
+          requestAnimationFrame(render);
+        }
+        requestAnimationFrame(render);
+      })();
+
+      // =========================================================================
+      // POINTER-TRACKED SPECULAR SILVER BORDER LIGHT ON MACHINED PANELS
+      // =========================================================================
+      document.querySelectorAll('.metal-panel').forEach((panel) => {
+        panel.addEventListener(
+          'pointermove',
+          (e) => {
+            const r = panel.getBoundingClientRect();
+            panel.style.setProperty('--lx', `${e.clientX - r.left}px`);
+            panel.style.setProperty('--ly', `${e.clientY - r.top}px`);
+          },
+          { passive: true }
+        );
+      });
+
+      // =========================================================================
+      // SPECTACLE 2: LIVE BRAND ARCHITECTURE SANDBOX
+      // =========================================================================
+      const LAB_THEMES = {
+        monolith: {
+          label: 'Monolith',
+          bg: '#050507',
+          fg: '#f4f4f5',
+          border: 'rgba(255,255,255,0.14)',
+          btnBg: '#ffffff',
+          btnFg: '#000000',
+          fontHead: "'Inter', sans-serif",
+          headWeight: '300',
+          headStyle: 'normal',
+          headline: 'Precision digital presence for modern brands.',
+          spec1: 'TYPOGRAPHY · INTER LIGHT',
+        },
+        atelier: {
+          label: 'Atelier',
+          bg: '#f4f0e8',
+          fg: '#1a1816',
+          border: 'rgba(26,24,22,0.16)',
+          btnBg: '#1a1816',
+          btnFg: '#f4f0e8',
+          fontHead: "'Cormorant Garamond', Georgia, serif",
+          headWeight: '500',
+          headStyle: 'italic',
+          headline: 'Quiet luxury crafted down to every last detail.',
+          spec1: 'TYPOGRAPHY · EDITORIAL SERIF',
+        },
+        botanical: {
+          label: 'Botanical',
+          bg: '#101d17',
+          fg: '#eef2ea',
+          border: 'rgba(238,242,234,0.16)',
+          btnBg: '#dce6d5',
+          btnFg: '#101d17',
+          fontHead: "'Cormorant Garamond', Georgia, serif",
+          headWeight: '400',
+          headStyle: 'italic',
+          headline: 'Organic experiences rooted in warmth & calm.',
+          spec1: 'TYPOGRAPHY · BOTANICAL SERIF',
+        },
+        brutalist: {
+          label: 'Architect',
+          bg: '#e5e5e7',
+          fg: '#09090b',
+          border: 'rgba(9,9,11,0.28)',
+          btnBg: '#09090b',
+          btnFg: '#ffffff',
+          fontHead: "'JetBrains Mono', monospace",
+          headWeight: '500',
+          headStyle: 'normal',
+          headline: 'STRUCTURED. FAST. UNMISTAKABLY ORIGINAL.',
+          spec1: 'TYPOGRAPHY · SWISS MONO',
+        },
+      };
+
+      let activeLabTheme = 'monolith';
+      const labBrandInput = document.getElementById('lab-brand-input');
+      const labTaglineInput = document.getElementById('lab-tagline-input');
+
+      function renderLab() {
+        const t = LAB_THEMES[activeLabTheme];
+        const brand = labBrandInput.value.trim() || 'YOUR BRAND';
+        const sub = labTaglineInput.value.trim() || 'Custom Digital Experience';
+        const slug = brand.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'your-brand';
+
+        document.getElementById('lab-url-preview').textContent = `https://${slug}.ca`;
+        document.getElementById('lab-theme-metrics').textContent = `DIRECTION: ${t.label.toUpperCase()} · REAL-TIME`;
+
+        const stage = document.getElementById('lab-stage');
+        stage.style.backgroundColor = t.bg;
+        stage.style.color = t.fg;
+
+        document.getElementById('lab-mini-nav').style.borderColor = t.border;
+        document.getElementById('lab-mini-footer').style.borderColor = t.border;
+        document.getElementById('lab-mini-logo').textContent = brand.toUpperCase();
+        document.getElementById('lab-mini-sub').textContent = sub;
+
+        const h1 = document.getElementById('lab-mini-h1');
+        h1.textContent = t.headline;
+        h1.style.fontFamily = t.fontHead;
+        h1.style.fontWeight = t.headWeight;
+        h1.style.fontStyle = t.headStyle;
+
+        document.getElementById('lab-mini-copy').textContent =
+          `Custom React build tailored for ${brand} — instant mobile performance, zero template bloat, and private phone-ready staging previews.`;
+
+        const cta = document.getElementById('lab-mini-cta');
+        cta.style.backgroundColor = t.btnBg;
+        cta.style.color = t.btnFg;
+
+        const pBtn = document.getElementById('lab-mini-btn-primary');
+        pBtn.style.backgroundColor = t.btnBg;
+        pBtn.style.color = t.btnFg;
+
+        const sBtn = document.getElementById('lab-mini-btn-secondary');
+        sBtn.style.border = `1px solid ${t.border}`;
+
+        document.getElementById('lab-spec-1').textContent = t.spec1;
+
+        const presetsEl = document.getElementById('lab-presets');
+        presetsEl.innerHTML = Object.entries(LAB_THEMES)
+          .map(([key, val]) => {
+            const on = key === activeLabTheme;
+            return `<button type="button" data-lt="${key}" class="lt-btn border px-3 py-2.5 text-left transition-colors ${
+              on ? 'border-white bg-white font-medium text-black' : 'border-line bg-black text-muted hover:border-lineBright hover:text-white'
+            }">${val.label}</button>`;
+          })
+          .join('');
+
+        presetsEl.querySelectorAll('.lt-btn').forEach((b) =>
+          b.addEventListener('click', () => {
+            activeLabTheme = b.dataset.lt;
+            renderLab();
+          })
+        );
+      }
+
+      labBrandInput.addEventListener('input', renderLab);
+      labTaglineInput.addEventListener('input', renderLab);
+      document.querySelectorAll('.lab-quick').forEach((btn) =>
+        btn.addEventListener('click', () => {
+          labBrandInput.value = btn.dataset.name;
+          labTaglineInput.value = btn.dataset.sub;
+          activeLabTheme = btn.dataset.theme;
+          renderLab();
+        })
+      );
+
+      document.getElementById('lab-send-inquiry').addEventListener('click', () => {
+        const brand = labBrandInput.value.trim();
+        document.getElementById('f-brand').value = brand;
+        attachedEstimate = `Custom ${LAB_THEMES[activeLabTheme].label} Direction for "${brand}"`;
+        document.getElementById('attached-text').textContent = attachedEstimate;
+        const b = document.getElementById('attached-banner');
+        b.classList.remove('hidden');
+        b.classList.add('flex');
+        document.getElementById('inquire').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      // =========================================================================
+      // SPECTACLE 3: CTRL+K STUDIO COMMAND PALETTE
+      // =========================================================================
+      const cmdModal = document.getElementById('cmd-modal');
+      const cmdInput = document.getElementById('cmd-input');
+      const cmdList = document.getElementById('cmd-list');
+
+      const COMMANDS = [
+        { label: 'Shader → Liquid Mercury', hint: 'WEBGL', run: () => { window.setShaderMode(0); scrollTo('#top'); } },
+        { label: 'Shader → Magnetic Ferrofluid', hint: 'WEBGL', run: () => { window.setShaderMode(1); scrollTo('#top'); } },
+        { label: 'Shader → Silver Topography', hint: 'WEBGL', run: () => { window.setShaderMode(2); scrollTo('#top'); } },
+        { label: 'Open Live Brand Sandbox', hint: '01', run: () => scrollTo('#lab') },
+        { label: 'Inspect C&N Event Management (Desktop)', hint: '02', run: () => { vpDesktop.click(); scrollTo('#work'); } },
+        { label: 'Inspect C&N Event Management (Mobile 390px)', hint: '02', run: () => { vpMobile.click(); scrollTo('#work'); } },
+        { label: 'Open Email-to-Preview System', hint: '03', run: () => scrollTo('#system') },
+        { label: 'Configure Project Rates (CAD)', hint: '04', run: () => scrollTo('#rates') },
+        { label: 'Start a Project Inquiry', hint: '06', run: () => scrollTo('#inquire') },
+      ];
+
+      function scrollTo(sel) {
+        document.querySelector(sel)?.scrollIntoView({ behavior: 'smooth' });
+      }
+
+      function renderCmdList(query = '') {
+        const q = query.trim().toLowerCase();
+        const filtered = COMMANDS.filter((c) => c.label.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q));
+        cmdList.innerHTML = filtered
+          .map(
+            (c, i) => `
+          <button type="button" data-ci="${i}" class="cmd-item flex w-full items-center justify-between px-4 py-3 text-left font-mono text-xs text-silver transition-colors hover:bg-white hover:text-black">
+            <span>${c.label}</span>
+            <span class="text-[10px] opacity-55">${c.hint}</span>
+          </button>
+        `
+          )
+          .join('');
+        cmdList.querySelectorAll('.cmd-item').forEach((btn, i) =>
+          btn.addEventListener('click', () => {
+            filtered[i].run();
+            closeCmd();
+          })
+        );
+      }
+
+      function openCmd() {
+        cmdModal.classList.remove('hidden');
+        cmdModal.classList.add('flex');
+        cmdInput.value = '';
+        renderCmdList('');
+        setTimeout(() => cmdInput.focus(), 10);
+      }
+      function closeCmd() {
+        cmdModal.classList.add('hidden');
+        cmdModal.classList.remove('flex');
+      }
+
+      document.getElementById('cmd-trigger').addEventListener('click', openCmd);
+      cmdModal.addEventListener('click', (e) => { if (e.target === cmdModal) closeCmd(); });
+      cmdInput.addEventListener('input', () => renderCmdList(cmdInput.value));
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          if (cmdModal.classList.contains('hidden')) openCmd();
+          else closeCmd();
+        } else if (e.key === 'Escape' && !cmdModal.classList.contains('hidden')) {
+          closeCmd();
+        }
+      });
+
+      // =========================================================================
+      // STANDARD CONTROLS (Clock, Viewport, System, Rates, FAQ, Form)
+      // =========================================================================
+      function updateClock() {
+        const t = new Date().toLocaleTimeString('en-CA', { hour: '2-digit', minute: '2-digit', hour12: false });
+        const el = document.getElementById('studio-clock');
+        if (el) el.textContent = `YVR · ${t}`;
+      }
+      updateClock();
+      setInterval(updateClock, 30000);
+
+      const vpDesktop = document.getElementById('vp-desktop');
+      const vpMobile = document.getElementById('vp-mobile');
+      const caseWrap = document.getElementById('case-frame-wrap');
+      vpDesktop.addEventListener('click', () => {
+        caseWrap.className = 'mx-auto w-full transition-all duration-500';
+        vpDesktop.className = 'bg-white px-4 py-2 font-medium text-black transition-colors';
+        vpMobile.className = 'px-4 py-2 text-muted transition-colors hover:text-white';
+      });
+      vpMobile.addEventListener('click', () => {
+        caseWrap.className = 'mx-auto w-full max-w-[390px] transition-all duration-500';
+        vpMobile.className = 'bg-white px-4 py-2 font-medium text-black transition-colors';
+        vpDesktop.className = 'px-4 py-2 text-muted transition-colors hover:text-white';
+      });
+
+      let sysStep = 1;
+      const sysTitles = {
+        1: 'STAGE 01 — CLIENT INTAKE',
+        2: 'STAGE 02 — OPTIMIZE & STAGE',
+        3: 'STAGE 03 — PHONE APPROVAL & DEPLOY',
+      };
+      const sysWidths = { 1: '33%', 2: '66%', 3: '100%' };
+      function setSysStep(step) {
+        sysStep = step;
+        [1, 2, 3].forEach((n) => document.getElementById(`sys-pane-${n}`).classList.toggle('hidden', n !== step));
+        document.getElementById('sys-monitor-title').textContent = sysTitles[step];
+        document.getElementById('sys-progress-bar').style.width = sysWidths[step];
+        document.getElementById('sys-next-btn').textContent = step === 3 ? 'Restart ↺' : 'Next Stage →';
+        document.querySelectorAll('.sys-btn').forEach((btn) => {
+          const active = Number(btn.dataset.sysStep) === step;
+          btn.className = active
+            ? 'sys-btn flex w-full items-start justify-between gap-4 border-l-2 border-white bg-white/[0.03] px-5 py-6 text-left transition-all'
+            : 'sys-btn flex w-full items-start justify-between gap-4 border-l-2 border-transparent px-5 py-6 text-left transition-all hover:bg-white/[0.02]';
+          btn.querySelector('span:last-child').textContent = active ? '●' : '○';
+          btn.querySelector('span:last-child').className = active ? 'font-mono text-xs text-white' : 'font-mono text-xs text-dim';
+        });
+      }
+      document.querySelectorAll('.sys-btn').forEach((b) => b.addEventListener('click', () => setSysStep(Number(b.dataset.sysStep))));
+      document.getElementById('sys-next-btn').addEventListener('click', () => setSysStep(sysStep === 3 ? 1 : sysStep + 1));
+
+      const envSwitch = document.getElementById('env-toggle-switch');
+      envSwitch.addEventListener('click', () => {
+        const next = envSwitch.getAttribute('data-on') !== 'true';
+        envSwitch.setAttribute('data-on', String(next));
+        document.getElementById('env-state-text').textContent = next ? 'Production Live' : 'Staging Preview';
+        document.getElementById('env-branch-val').textContent = next ? 'origin/main (merged)' : 'origin/preview';
+        document.getElementById('env-impact-val').textContent = next ? 'Deployed globally in 7s' : 'Untouched until approved';
+        document.getElementById('sys-monitor-code').textContent = next ? 'STATUS: LIVE' : 'STATUS: STAGING';
+        document.getElementById('env-note').textContent = next
+          ? 'Merged cleanly to main. Production domain updated and confirmation email dispatched.'
+          : 'Flip the machined switch above to simulate approving the preview and merging live to production.';
+      });
+
+      let rateMode = 'fixed';
+      let activeTier = 'single';
+      let activeModules = new Set(['estimator', 'care']);
+      const RATE_TIERS = [
+        { id: 'single', name: 'Single-Page Flagship', note: 'Like C&N Events — custom hero, services, bios, gallery, reviews, FAQ, forms.', fixed: 1800, setup: 450, monthly: 149 },
+        { id: 'multi', name: 'Multi-Page Brand Site', note: 'Up to 6 custom pages, dedicated service architecture & local SEO.', fixed: 3200, setup: 750, monthly: 229 },
+        { id: 'commerce', name: 'Booking / E-Commerce', note: 'Custom storefront or scheduling & payment integration.', fixed: 4800, setup: 1100, monthly: 329 },
+      ];
+      const RATE_MODULES = [
+        { id: 'estimator', name: 'Interactive Estimator', fixed: 400, monthly: 25 },
+        { id: 'gallery', name: 'Photo & Video Lightbox', fixed: 300, monthly: 20 },
+        { id: 'domain', name: 'Domain + Local SEO', fixed: 200, monthly: 15 },
+        { id: 'care', name: 'Email-to-Preview Care', fixed: 0, careMonthly: 125, includedInSub: true },
+      ];
+
+      function renderRates() {
+        const tiersEl = document.getElementById('rate-tiers');
+        tiersEl.innerHTML = RATE_TIERS.map((t) => {
+          const on = activeTier === t.id;
+          const label = rateMode === 'fixed' ? `$${t.fixed.toLocaleString()}` : `$${t.monthly}/mo · $${t.setup} setup`;
+          return `
+            <button type="button" data-tier="${t.id}" class="r-tier flex w-full items-start justify-between gap-4 border-l-2 px-5 py-5 text-left transition-all ${on ? 'border-white bg-white/[0.03]' : 'border-transparent hover:bg-white/[0.015]'}">
+              <div><p class="text-base font-normal ${on ? 'text-white' : 'text-silver'}">${t.name}</p><p class="mt-1 text-xs font-light text-muted">${t.note}</p></div>
+              <span class="shrink-0 font-mono text-xs ${on ? 'text-white' : 'text-dim'}">${label}</span>
+            </button>`;
+        }).join('');
+
+        const modEl = document.getElementById('rate-modules');
+        modEl.innerHTML = RATE_MODULES.map((m) => {
+          const locked = rateMode === 'monthly' && m.includedInSub;
+          const on = locked || activeModules.has(m.id);
+          const priceTxt = locked ? 'INCLUDED' : m.careMonthly ? `+$${m.careMonthly}/MO` : rateMode === 'fixed' ? `+$${m.fixed}` : `+$${m.monthly}/MO`;
+          return `
+            <button type="button" data-mod="${m.id}" ${locked ? 'disabled' : ''} class="r-mod flex items-center justify-between border px-4 py-3.5 text-left transition-colors ${on ? 'border-white/50 bg-white/[0.04] text-white' : 'border-line bg-surface text-muted hover:border-lineBright'} ${locked ? 'cursor-default' : ''}">
+              <div><p class="text-xs font-normal">${m.name}</p><p class="mt-1 font-mono text-[10px] tracking-wider text-dim">${priceTxt}</p></div>
+              <span class="font-mono text-xs">${on ? '✓' : '+'}</span>
+            </button>`;
+        }).join('');
+
+        const tier = RATE_TIERS.find((t) => t.id === activeTier);
+        let upfront = rateMode === 'fixed' ? tier.fixed : tier.setup;
+        let mo = rateMode === 'fixed' ? 0 : tier.monthly;
+        const specs = [tier.name, 'Custom React & Tailwind Codebase', 'Mobile & iOS Safari Verified', 'Vercel Edge Hosting + SSL'];
+        RATE_MODULES.forEach((m) => {
+          const on = (rateMode === 'monthly' && m.includedInSub) || activeModules.has(m.id);
+          if (!on) return;
+          specs.push(m.name);
+          if (rateMode === 'fixed') { upfront += m.fixed || 0; mo += m.careMonthly || 0; }
+          else if (!m.includedInSub) { mo += m.monthly || 0; }
+        });
+
+        document.getElementById('rate-mode-tag').textContent = rateMode === 'fixed' ? 'FIXED BUILD' : 'MONTHLY SUBSCRIPTION';
+        document.getElementById('rate-primary').textContent = rateMode === 'fixed' ? `$${upfront.toLocaleString()}` : `$${mo.toLocaleString()}/mo`;
+        document.getElementById('rate-secondary').textContent = rateMode === 'fixed'
+          ? (mo > 0 ? `+ $${mo} CAD / mo Email-to-Preview Care` : 'Optional monthly care available anytime')
+          : `+ $${upfront.toLocaleString()} CAD setup · Includes Care Plan`;
+        document.getElementById('rate-spec-list').innerHTML = specs.map((s) => `<li class="flex items-center gap-3"><span class="h-px w-3 bg-white/40"></span><span>${s}</span></li>`).join('');
+
+        tiersEl.querySelectorAll('.r-tier').forEach((b) => b.addEventListener('click', () => { activeTier = b.dataset.tier; renderRates(); }));
+        modEl.querySelectorAll('.r-mod').forEach((b) => b.addEventListener('click', () => {
+          const id = b.dataset.mod;
+          if (activeModules.has(id)) activeModules.delete(id); else activeModules.add(id);
+          renderRates();
+        }));
+      }
+
+      const modeFixed = document.getElementById('mode-fixed');
+      const modeMonthly = document.getElementById('mode-monthly');
+      modeFixed.addEventListener('click', () => {
+        rateMode = 'fixed';
+        modeFixed.className = 'bg-white px-5 py-2.5 font-medium text-black transition-colors';
+        modeMonthly.className = 'px-5 py-2.5 text-muted transition-colors hover:text-white';
+        renderRates();
+      });
+      modeMonthly.addEventListener('click', () => {
+        rateMode = 'monthly';
+        modeMonthly.className = 'bg-white px-5 py-2.5 font-medium text-black transition-colors';
+        modeFixed.className = 'px-5 py-2.5 text-muted transition-colors hover:text-white';
+        renderRates();
+      });
+
+      let attachedEstimate = '';
+      document.getElementById('attach-rate-btn').addEventListener('click', () => {
+        const tier = RATE_TIERS.find((t) => t.id === activeTier);
+        attachedEstimate = `${tier.name} (${rateMode === 'fixed' ? 'Fixed' : 'Monthly'}) — ${document.getElementById('rate-primary').textContent} (${document.getElementById('rate-secondary').textContent})`;
+        document.getElementById('attached-text').textContent = attachedEstimate;
+        const b = document.getElementById('attached-banner');
+        b.classList.remove('hidden');
+        b.classList.add('flex');
+        document.getElementById('inquire').scrollIntoView({ behavior: 'smooth' });
+      });
+      document.getElementById('attached-clear').addEventListener('click', () => {
+        attachedEstimate = '';
+        const b = document.getElementById('attached-banner');
+        b.classList.add('hidden');
+        b.classList.remove('flex');
+      });
+
+      const FAQS = [
+        { q: 'How fast is the first live preview?', a: 'Most Single-Page Flagship builds have a live, clickable staging URL ready to inspect on your phone within 3 to 5 days.' },
+        { q: 'How do updates work after launch?', a: 'Send photos, Google Drive links, new testimonials, or pricing edits to hello@onin.studio. We optimize your media, stage it on your private preview branch, and push live only once you approve.' },
+        { q: 'Do I own my domain and code?', a: 'Yes. On the Fixed Build plan, you own your domain, repository, and custom React codebase outright—zero template lock-in.' },
+        { q: 'Can you handle raw phone photos and video?', a: 'Yes. Send raw files or Drive folders. We fix portrait rotation, compress 30 MB photos down to fast-loading web assets, and transcode video reels for instant iOS and Android playback.' },
+      ];
+      function renderFaqs() {
+        const el = document.getElementById('faq-list');
+        el.innerHTML = FAQS.map((item, i) => `
+          <div>
+            <button type="button" data-fi="${i}" aria-expanded="${i === 0}" class="f-btn flex w-full items-center justify-between gap-6 py-5 text-left transition-colors hover:text-white">
+              <span class="text-base font-normal text-silver">${item.q}</span>
+              <span class="f-sym shrink-0 font-mono text-sm text-dim">${i === 0 ? '−' : '+'}</span>
+            </button>
+            <div id="f-wrap-${i}" class="acc-wrap ${i === 0 ? 'open' : ''}"><div class="acc-inner"><p class="pb-6 pr-8 text-sm font-light leading-relaxed text-muted">${item.a}</p></div></div>
+          </div>`).join('');
+        el.querySelectorAll('.f-btn').forEach((btn) => btn.addEventListener('click', () => {
+          const wrap = document.getElementById(`f-wrap-${btn.dataset.fi}`);
+          const open = wrap.classList.toggle('open');
+          btn.setAttribute('aria-expanded', String(open));
+          btn.querySelector('.f-sym').textContent = open ? '−' : '+';
+        }));
+      }
+
+      document.getElementById('studio-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const out = [
+          'TO: hello@onin.studio',
+          `SUBJECT: Studio Inquiry — ${document.getElementById('f-brand').value.trim()}`,
+          '----------------------------------------',
+          `Name: ${document.getElementById('f-name').value.trim()}`,
+          `Email: ${document.getElementById('f-email').value.trim()}`,
+          `Brand: ${document.getElementById('f-brand').value.trim()}`,
+          `Link: ${document.getElementById('f-url').value.trim() || 'Not provided'}`,
+          `Estimate: ${attachedEstimate || 'Not selected'}`,
+          '',
+          document.getElementById('f-notes').value.trim(),
+        ].join('\n');
+        document.getElementById('form-payload').textContent = out;
+        document.getElementById('studio-form').classList.add('hidden');
+        document.getElementById('form-done').classList.remove('hidden');
+      });
+      document.getElementById('form-again').addEventListener('click', () => {
+        document.getElementById('studio-form').reset();
+        document.getElementById('studio-form').classList.remove('hidden');
+        document.getElementById('form-done').classList.add('hidden');
+      });
+
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); obs.unobserve(e.target); } });
+      }, { threshold: 0.08 });
+      document.querySelectorAll('.fade-up').forEach((el) => obs.observe(el));
+
+      renderLab();
+      renderRates();
+      renderFaqs();
+    </script>
+  </body>
+</html>
